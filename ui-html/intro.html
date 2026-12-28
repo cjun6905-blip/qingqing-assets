@@ -1,0 +1,1262 @@
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root {
+  --paper: #f3ecdb;
+  --paper-2: #ebe1c9;
+  --paper-3: #e2d5b8;
+  --ink: #221e1a;
+  --ink-2: #3d362e;
+  --ink-3: #6e6354;
+  --ink-4: #9a8d7a;
+  --line: rgba(60, 45, 30, 0.16);
+  --line-2: rgba(60, 45, 30, 0.28);
+  --cinnabar: #b3322a;
+  --cinnabar-d: #8c211b;
+  --gold: #a5824c;
+  --gold-l: #d9b779;
+  --jade: #4e7a66;
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Source Han Serif CN", "Songti SC", "STSong", "SimSun", serif;
+  --kai: "STKaiti", "KaiTi", "Kaiti SC", "KaiTi_GB2312", "BiauKai", "AR PL UKai CN", "Noto Serif SC", serif;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --open: 1.5s;
+}
+html { overflow-y: auto; }
+html, body { margin: 0; padding: 0; background: transparent; }
+body { padding: 6px 0; }
+.jy, .jy *, .jy *::before, .jy *::after { box-sizing: border-box; }
+.jy h1, .jy h2, .jy h3, .jy p, .jy figure { margin: 0; }
+.jy button { font: inherit; }
+
+/* ===== 卷轴主体 ===== */
+.jy {
+  position: relative;
+  max-width: 1040px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 4px;
+  font-family: var(--serif);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  -webkit-font-smoothing: antialiased;
+  background-color: var(--paper);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.18 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 60% 40% at 12% 18%, rgba(120, 90, 50, 0.07), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 90% 55%, rgba(120, 90, 50, 0.06), transparent 70%),
+    radial-gradient(ellipse 70% 30% at 40% 96%, rgba(60, 50, 40, 0.08), transparent 70%),
+    linear-gradient(180deg, #f6f0e2 0%, var(--paper) 30%, var(--paper-2) 100%);
+  box-shadow:
+    inset 0 0 0 1px var(--line-2),
+    inset 0 0 0 7px var(--paper),
+    inset 0 0 0 8px var(--line),
+    inset 0 0 90px rgba(120, 90, 50, 0.14),
+    0 18px 50px rgba(20, 14, 8, 0.35);
+}
+.jy-corner { position: absolute; width: 26px; height: 26px; border: 2px solid var(--cinnabar); opacity: 0; z-index: 6; pointer-events: none; animation: jy-fade-in 0.8s ease-out calc(var(--open) + 0.2s) forwards; }
+.jy-corner::after { content: ""; position: absolute; width: 8px; height: 8px; border: 1px solid var(--cinnabar); }
+.jy-corner--tl { top: 14px; left: 14px; border-right: 0; border-bottom: 0; }
+.jy-corner--tr { top: 14px; right: 14px; border-left: 0; border-bottom: 0; }
+.jy-corner--bl { bottom: 14px; left: 14px; border-right: 0; border-top: 0; }
+.jy-corner--br { bottom: 14px; right: 14px; border-left: 0; border-top: 0; }
+.jy-corner--tl::after { top: 4px; left: 4px; border-right: 0; border-bottom: 0; }
+.jy-corner--tr::after { top: 4px; right: 4px; border-left: 0; border-bottom: 0; }
+.jy-corner--bl::after { bottom: 4px; left: 4px; border-right: 0; border-top: 0; }
+.jy-corner--br::after { bottom: 4px; right: 4px; border-left: 0; border-top: 0; }
+@keyframes jy-fade-in { to { opacity: 0.55; } }
+
+/* ===== 开卷动效：卷轴左右展开 ===== */
+.jy-curtain { position: absolute; inset: 0; z-index: 30; pointer-events: none; animation: jy-hide 0.01s linear calc(var(--open) + 0.1s) forwards; }
+.jy-curtain-half {
+  position: absolute; top: 0; bottom: 0; width: 50.5%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.18 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #efe4cb, #e1d2b0);
+}
+.jy-curtain-half::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 18px;
+  background: linear-gradient(90deg, #3e2a19, #7a5634 40%, #a47a4c 50%, #7a5634 60%, #3e2a19);
+  box-shadow: 0 0 18px rgba(30, 20, 10, 0.45);
+}
+.jy-curtain-half--l { left: 0; animation: jy-open-l 1.1s cubic-bezier(0.7, 0, 0.2, 1) 0.45s forwards; }
+.jy-curtain-half--r { right: 0; animation: jy-open-r 1.1s cubic-bezier(0.7, 0, 0.2, 1) 0.45s forwards; }
+.jy-curtain-half--l::after { right: 0; }
+.jy-curtain-half--r::after { left: 0; }
+@keyframes jy-open-l { to { transform: translateX(-102%); } }
+@keyframes jy-open-r { to { transform: translateX(102%); } }
+@keyframes jy-hide { to { visibility: hidden; } }
+.jy-curtain-seal {
+  position: absolute; top: 150px; left: 50%;
+  width: 78px; height: 78px; margin-left: -39px;
+  display: flex; align-items: center; justify-content: center;
+  writing-mode: vertical-rl;
+  font-family: var(--kai); font-size: 26px; line-height: 1.05;
+  color: #fbeee6; background: var(--cinnabar);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px rgba(251, 238, 230, 0.5), 0 6px 18px rgba(140, 33, 27, 0.35);
+  animation: jy-seal-in 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 0.05s both, jy-seal-out 0.35s ease-in 0.5s forwards;
+}
+@keyframes jy-seal-in { from { opacity: 0; transform: rotate(-8deg) scale(1.9); } to { opacity: 1; transform: rotate(-8deg) scale(1); } }
+@keyframes jy-seal-out { to { opacity: 0; transform: rotate(-8deg) scale(0.86); filter: blur(3px); } }
+
+/* ===== 飘落花叶 / 点击墨晕 ===== */
+.jy-fall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+.jy-fall i { position: absolute; top: -30px; display: block; opacity: 0; animation: jy-fall linear infinite; }
+.jy-fall i.petal { background: radial-gradient(circle at 30% 30%, #f6d9d3, #d99a92 70%); border-radius: 80% 0 80% 0; }
+.jy-fall i.leaf { background: linear-gradient(135deg, rgba(92, 140, 108, 0.8), rgba(40, 72, 54, 0.62)); border-radius: 0 100% 0 100%; }
+.jy-fall i.gold { background: radial-gradient(circle, #f7e2b0, rgba(217, 183, 121, 0)); border-radius: 50%; animation-name: jy-float; }
+@keyframes jy-fall {
+  0% { top: -30px; opacity: 0; transform: translateX(0) rotate(0deg); }
+  10% { opacity: 0.85; }
+  50% { transform: translateX(46px) rotate(220deg); }
+  90% { opacity: 0.55; }
+  100% { top: 102%; opacity: 0; transform: translateX(-24px) rotate(420deg); }
+}
+@keyframes jy-float {
+  0% { top: 102%; opacity: 0; transform: translateX(0); }
+  20% { opacity: 0.9; }
+  100% { top: -4%; opacity: 0; transform: translateX(30px); }
+}
+.jy-ripple {
+  position: absolute; z-index: 40; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+  border-radius: 50%; pointer-events: none;
+  border: 1.5px solid rgba(34, 30, 26, 0.45);
+  background: radial-gradient(circle, rgba(34, 30, 26, 0.18), rgba(34, 30, 26, 0) 70%);
+  animation: jy-ripple 0.9s ease-out forwards;
+}
+@keyframes jy-ripple { to { transform: scale(7); opacity: 0; } }
+
+.jy-inner { position: relative; z-index: 3; padding: 0 44px 8px; }
+
+/* ===== 告示 ===== */
+.jy-notice { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 34px 0 0; }
+.jy-board {
+  position: relative;
+  padding: 14px 18px 14px 54px;
+  background: linear-gradient(180deg, rgba(255, 252, 244, 0.65), rgba(236, 226, 204, 0.55));
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--cinnabar);
+  font-size: 12.5px;
+  color: var(--ink-3);
+  animation: jy-rise 0.8s ease-out calc(var(--open) + 0.9s) both;
+}
+.jy-board:nth-child(2) { animation-delay: calc(var(--open) + 1s); }
+.jy-board-tag {
+  position: absolute; left: 12px; top: 14px;
+  writing-mode: vertical-rl;
+  font-family: var(--kai);
+  font-size: 14px; letter-spacing: 0.25em; line-height: 1;
+  color: var(--cinnabar);
+}
+.jy-board b { color: var(--ink); font-weight: 700; }
+.jy-board p + p { margin-top: 6px; }
+.jy-link {
+  display: inline-block;
+  margin: 0 6px;
+  padding: 0 10px;
+  color: var(--cinnabar-d);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(179, 50, 42, 0.45);
+  transition: color 0.25s, background 0.25s;
+}
+.jy-link:hover { color: #fff; background: var(--cinnabar); }
+.jy-hint { color: var(--ink-4); }
+
+/* ===== 卷首 ===== */
+.jy-hero { position: relative; height: 460px; margin: 0 -36px; overflow: hidden; --px: 0; --py: 0; }
+.jy-hero-layer { position: absolute; inset: 0; transition: transform 1.2s var(--ease); will-change: transform; }
+.jy-hero-layer--far { transform: translate(calc(var(--px) * -6px), calc(var(--py) * -3px)); }
+.jy-hero-layer--mid { transform: translate(calc(var(--px) * -12px), calc(var(--py) * -5px)); }
+.jy-hero-layer--near { transform: translate(calc(var(--px) * -20px), calc(var(--py) * -6px)); }
+.jy-hero-layer--moon { transform: translate(calc(var(--px) * 10px), calc(var(--py) * 6px)); }
+.jy-rays {
+  position: absolute; top: -140px; right: calc(15% - 160px);
+  width: 440px; height: 440px; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 244, 214, 0.28) 0deg 4deg, rgba(255, 244, 214, 0) 4deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 65%);
+  mask: radial-gradient(circle, #000 18%, transparent 65%);
+  opacity: 0; animation: jy-fade-rays 2s ease-out calc(var(--open) + 0.2s) forwards, jy-spin 90s linear infinite;
+}
+@keyframes jy-fade-rays { to { opacity: 1; } }
+@keyframes jy-spin { to { transform: rotate(360deg); } }
+.jy-moon {
+  position: absolute; top: 46px; right: 15%;
+  width: 116px; height: 116px; border-radius: 50%;
+  background: radial-gradient(circle at 42% 40%, #fffaf0 0%, #f4e7cc 55%, rgba(236, 220, 186, 0) 72%);
+  box-shadow: 0 0 60px 20px rgba(255, 246, 225, 0.55);
+  opacity: 0;
+  animation: jy-moon-rise 2.2s var(--ease) calc(var(--open) - 0.2s) forwards, jy-moon 10s ease-in-out calc(var(--open) + 2s) infinite;
+}
+@keyframes jy-moon-rise { from { opacity: 0; transform: translateY(70px) scale(0.85); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes jy-moon { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.jy-mtn { position: absolute; left: -2%; bottom: 0; width: 104%; height: 300px; }
+.jy-mtn .far { opacity: 0.22; filter: blur(2.5px); }
+.jy-mtn .mid { opacity: 0.38; filter: blur(1px); }
+.jy-mtn .near { opacity: 0.8; }
+.jy-mtn-wrap { position: absolute; inset: 0; opacity: 0; animation: jy-mtn-in 1.8s var(--ease) var(--d, 1.2s) forwards; }
+@keyframes jy-mtn-in { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+.jy-mist {
+  position: absolute; left: -30%; width: 160%; height: 90px;
+  background: radial-gradient(ellipse 30% 50% at 20% 50%, rgba(255, 252, 244, 0.85), transparent 70%),
+              radial-gradient(ellipse 25% 45% at 60% 50%, rgba(255, 252, 244, 0.75), transparent 70%),
+              radial-gradient(ellipse 30% 50% at 90% 50%, rgba(255, 252, 244, 0.8), transparent 70%);
+  filter: blur(6px);
+  animation: jy-mist 38s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.jy-mist--a { bottom: 92px; opacity: 0.9; }
+.jy-mist--b { bottom: 30px; opacity: 0.75; animation-duration: 52s; animation-direction: alternate-reverse; }
+@keyframes jy-mist { from { transform: translateX(-8%); } to { transform: translateX(8%); } }
+.jy-birds { position: absolute; top: 96px; left: -80px; width: 90px; height: 40px; animation: jy-fly 34s linear calc(var(--open) + 1s) infinite; opacity: 0.55; }
+.jy-birds path { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; }
+@keyframes jy-fly {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(560px, -26px); }
+  100% { transform: translate(1220px, 8px); }
+}
+.jy-title-wrap {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding-bottom: 80px;
+  text-align: center;
+}
+.jy-splash {
+  position: absolute; top: 50%; left: 50%;
+  width: 520px; height: 220px; margin: -150px 0 0 -260px;
+  fill: var(--ink); opacity: 0;
+  animation: jy-splash 1.4s var(--ease) calc(var(--open) + 0.05s) forwards;
+  pointer-events: none;
+}
+@keyframes jy-splash { 0% { opacity: 0; transform: scale(0.4); } 40% { opacity: 0.1; } 100% { opacity: 0.07; transform: scale(1); } }
+.jy-eyebrow {
+  position: relative;
+  font-family: var(--kai);
+  font-size: 13px; letter-spacing: 0.6em; padding-left: 0.6em;
+  color: var(--ink-3);
+  animation: jy-rise 1s ease-out calc(var(--open) + 0.1s) both;
+}
+.jy-eyebrow::before, .jy-eyebrow::after {
+  content: ""; position: absolute; top: 50%; width: 46px; height: 1px;
+  background: linear-gradient(90deg, rgba(60, 45, 30, 0), var(--line-2));
+}
+.jy-eyebrow::before { right: 100%; margin-right: 8px; }
+.jy-eyebrow::after { left: 100%; transform: scaleX(-1); }
+.jy-title-row { position: relative; margin-top: 10px; }
+.jy-title {
+  position: relative;
+  font-family: var(--kai);
+  font-size: 78px; font-weight: 400; line-height: 1.1;
+  letter-spacing: 0.22em; padding-left: 0.22em;
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 22px rgba(40, 30, 20, 0.18);
+}
+.jy-title .ch {
+  display: inline-block;
+  animation: jy-ink 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--open) + 0.15s + var(--i) * 0.18s) both;
+}
+@keyframes jy-ink {
+  0% { opacity: 0; filter: blur(12px); transform: translateY(18px) scale(1.25); }
+  60% { opacity: 1; filter: blur(1px); }
+  100% { opacity: 1; filter: blur(0); transform: none; }
+}
+.jy-title-shine {
+  position: absolute; inset: -6px -10px; pointer-events: none; overflow: hidden;
+  -webkit-mask: linear-gradient(#000, #000);
+}
+.jy-title-shine::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%;
+  background: linear-gradient(100deg, rgba(255, 250, 235, 0), rgba(255, 250, 235, 0.75) 50%, rgba(255, 250, 235, 0));
+  transform: skewX(-18deg);
+  mix-blend-mode: soft-light;
+  animation: jy-shine 6s ease-in-out calc(var(--open) + 1.7s) infinite;
+}
+@keyframes jy-shine { 0% { left: -40%; } 22% { left: 120%; } 100% { left: 120%; } }
+.jy-sword {
+  position: absolute; left: -12%; right: -12%; top: 52%; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff8e6 45%, #fff 50%, #fff8e6 55%, rgba(255, 255, 255, 0));
+  box-shadow: 0 0 14px 2px rgba(255, 240, 200, 0.85);
+  transform: scaleX(0) rotate(-4deg); opacity: 0;
+  animation: jy-sword 0.9s cubic-bezier(0.6, 0, 0.2, 1) calc(var(--open) + 1.05s) both;
+}
+@keyframes jy-sword {
+  0% { opacity: 0; transform: scaleX(0) rotate(-4deg); transform-origin: left; }
+  35% { opacity: 1; transform: scaleX(1) rotate(-4deg); transform-origin: left; }
+  100% { opacity: 0; transform: scaleX(1) translateX(30%) rotate(-4deg); transform-origin: left; }
+}
+.jy-seal {
+  position: absolute; top: 6px; right: -54px;
+  width: 44px; height: 44px; padding: 3px;
+  display: flex; align-items: center; justify-content: center;
+  writing-mode: vertical-rl;
+  font-family: var(--kai); font-size: 16px; line-height: 1.05; letter-spacing: 0;
+  color: #fbeee6;
+  background: var(--cinnabar);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px rgba(251, 238, 230, 0.5), 0 2px 6px rgba(140, 33, 27, 0.25);
+  transform: rotate(6deg);
+  animation: jy-stamp 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--open) + 1.5s) both;
+}
+@keyframes jy-stamp { 0% { opacity: 0; transform: rotate(6deg) scale(1.8); } 100% { opacity: 0.92; transform: rotate(6deg) scale(1); } }
+.jy-brush { display: block; width: 300px; height: 20px; margin: 4px auto 0; fill: var(--ink); opacity: 0.75; animation: jy-sweep 1.2s ease-out calc(var(--open) + 1s) both; transform-origin: left center; }
+@keyframes jy-sweep { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 0.75; } }
+.jy-sub {
+  margin-top: 14px;
+  font-family: var(--kai);
+  font-size: 17px; letter-spacing: 0.4em; padding-left: 0.4em;
+  color: var(--ink-2);
+  animation: jy-rise 1s ease-out calc(var(--open) + 1.3s) both;
+}
+.jy-sub span { color: var(--cinnabar); padding: 0 0.3em; }
+.jy-verse {
+  position: absolute; top: 60px; left: 9%;
+  writing-mode: vertical-rl;
+  font-family: var(--kai);
+  font-size: 14px; letter-spacing: 0.5em; line-height: 2;
+  color: var(--ink-3);
+  opacity: 0.8;
+  -webkit-mask: linear-gradient(180deg, #000 50%, transparent 50%) 0 0 / 100% 200%;
+  mask: linear-gradient(180deg, #000 50%, transparent 50%) 0 0 / 100% 200%;
+  -webkit-mask-position: 0 100%;
+  mask-position: 0 100%;
+  animation: jy-write 2.4s ease-out calc(var(--open) + 1.4s) forwards;
+}
+.jy-verse--r { left: auto; right: 6%; top: 190px; font-size: 13px; animation-delay: calc(var(--open) + 2.1s); }
+@keyframes jy-write { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+
+@keyframes jy-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== 数据条 ===== */
+.jy-stats {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  margin: -26px 20px 0;
+  background: linear-gradient(180deg, rgba(255, 252, 244, 0.92), rgba(240, 231, 210, 0.92));
+  border: 1px solid var(--line-2);
+  box-shadow: 0 10px 26px rgba(60, 40, 20, 0.12);
+  animation: jy-rise 0.9s var(--ease) calc(var(--open) + 1.6s) both;
+}
+.jy-stat { position: relative; padding: 14px 8px 12px; text-align: center; }
+.jy-stat + .jy-stat::before { content: ""; position: absolute; left: 0; top: 22%; bottom: 22%; width: 1px; background: var(--line-2); }
+.jy-stat-n { display: block; font-family: var(--kai); font-size: 30px; line-height: 1.1; color: var(--cinnabar-d); }
+.jy-stat-l { display: block; margin-top: 2px; font-size: 11.5px; letter-spacing: 0.3em; padding-left: 0.3em; color: var(--ink-3); }
+
+/* ===== 章节 ===== */
+.jy-sec { position: relative; padding: 38px 0 6px; }
+.jy-sec-h { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+.jy-sec-no {
+  flex: none;
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--kai); font-size: 17px; line-height: 1;
+  color: #fbeee6; background: var(--cinnabar);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgba(251, 238, 230, 0.45), 0 0 0 0 rgba(179, 50, 42, 0.4);
+  animation: jy-pulse 3.2s ease-out infinite;
+}
+@keyframes jy-pulse { 0% { box-shadow: inset 0 0 0 2px rgba(251, 238, 230, 0.45), 0 0 0 0 rgba(179, 50, 42, 0.35); } 70%, 100% { box-shadow: inset 0 0 0 2px rgba(251, 238, 230, 0.45), 0 0 0 10px rgba(179, 50, 42, 0); } }
+.jy-sec-t { font-family: var(--kai); font-size: 25px; font-weight: 400; letter-spacing: 0.3em; color: var(--ink); line-height: 1.2; }
+.jy-sec-en { display: block; font-family: var(--serif); font-size: 10.5px; letter-spacing: 0.35em; color: var(--ink-4); line-height: 1.2; margin-top: 2px; }
+.jy-sec-line {
+  flex: 1; height: 3px; margin-left: 12px; position: relative; transform-origin: left;
+  border-radius: 0 3px 3px 0;
+  background:
+    linear-gradient(90deg, rgba(255, 252, 240, 0), rgba(255, 252, 240, 0.95) 50%, rgba(255, 252, 240, 0)) -90px 0 / 90px 100% no-repeat,
+    linear-gradient(90deg, #4a3422 0 18px, rgba(0, 0, 0, 0) 18px 24px, #5f5850 24px, #9c968d 30%, rgba(156, 150, 141, 0.55) 70%, rgba(156, 150, 141, 0) 97%);
+  animation: jy-glint 5.5s ease-in-out 2.5s infinite;
+}
+.jy-sec-line::before { content: ""; position: absolute; left: 18px; top: -5px; width: 6px; height: 13px; border-radius: 2px; background: linear-gradient(180deg, var(--gold-l), var(--gold)); box-shadow: 0 1px 2px rgba(60, 40, 20, 0.3); }
+.jy-sec-line::after { content: ""; position: absolute; left: -7px; top: -2px; width: 7px; height: 7px; border-radius: 50%; background: var(--cinnabar); box-shadow: -2px 6px 0 -2px var(--cinnabar), -4px 10px 0 -3px var(--cinnabar-d); }
+@keyframes jy-glint { 0%, 62% { background-position: -90px 0, 0 0; } 100% { background-position: calc(100% + 90px) 0, 0 0; } }
+.jy.is-js .jy-sec:not(.is-in) .jy-sec-line { transform: scaleX(0); }
+.jy.is-js .jy-sec .jy-sec-line { transition: transform 1.2s var(--ease) 0.2s; }
+
+/* 滚动显现（仅在脚本可用时隐藏，避免脚本失效时内容消失） */
+.jy.is-js .rv { opacity: 0; transform: translateY(26px); transition: opacity 0.9s var(--ease) var(--d, 0s), transform 0.9s var(--ease) var(--d, 0s); }
+.jy.is-js .rv.is-in { opacity: 1; transform: none; }
+
+/* ===== 势力筛选 ===== */
+.jy-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: -4px 0 22px; }
+.jy-tab {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 16px 6px 8px;
+  font-family: var(--kai); font-size: 15px; letter-spacing: 0.12em; color: var(--ink-2);
+  background: rgba(255, 252, 244, 0.6);
+  border: 1px solid var(--line-2); border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.3s, background 0.3s, border-color 0.3s, transform 0.3s;
+}
+.jy-tab-seal {
+  width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; line-height: 1; color: var(--cinnabar);
+  border: 1px solid rgba(179, 50, 42, 0.55); border-radius: 50%;
+  transition: color 0.3s, background 0.3s;
+}
+.jy-tab-n { font-family: var(--serif); font-size: 11px; color: var(--ink-4); letter-spacing: 0; transition: color 0.3s; }
+.jy-tab:hover { transform: translateY(-1px); border-color: rgba(34, 30, 26, 0.5); }
+.jy-tab.is-active { color: #f6eedc; background: var(--ink); border-color: var(--ink); }
+.jy-tab.is-active .jy-tab-seal { color: #fbeee6; background: var(--cinnabar); border-color: var(--cinnabar); }
+.jy-tab.is-active .jy-tab-n { color: var(--gold-l); }
+.jy-tab:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: 2px; }
+
+/* ===== 登场人物：挂轴立绘 ===== */
+.jy-gallery { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px 14px; perspective: 1200px; }
+.jy-pt {
+  position: relative;
+  flex: 0 0 calc((100% - 56px) / 5);
+  padding: 7px 7px 0;
+  background: linear-gradient(180deg, #fbf7ee, #efe5cf);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 8px 20px rgba(60, 40, 20, 0.12);
+  cursor: pointer;
+  outline: none;
+  --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 0.5s var(--ease), box-shadow 0.5s, opacity 0.5s;
+}
+.jy.is-js .jy-pt.rv:not(.is-in) { transform: translateY(30px) rotateX(12deg); }
+.jy-pt.is-hidden { display: none; }
+.jy-pt.is-pop { animation: jy-pop 0.55s var(--ease) var(--d, 0s) backwards; }
+.jy.is-js .jy-pt.rv.is-in { transform: rotateX(var(--rx)) rotateY(var(--ry)); }
+.jy.is-js .jy-pt.rv.is-in.is-settled, .jy.is-js .jy-op.rv.is-in.is-settled { transition: transform 0.5s var(--ease), box-shadow 0.5s, border-color 0.45s, opacity 0.5s; }
+@keyframes jy-pop { from { opacity: 0; transform: translateY(18px) scale(0.94); } to { opacity: 1; transform: none; } }
+.jy-pt::before, .jy-pt::after {
+  content: ""; position: absolute; left: -5px; right: -5px; height: 6px;
+  background: linear-gradient(180deg, #6b4a2e, #3e2a19);
+  border-radius: 3px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.jy-pt::before { top: -4px; }
+.jy-pt::after { bottom: -4px; }
+.jy-pt:hover, .jy-pt:focus-visible, .jy-pt.is-open { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 20px 36px rgba(60, 40, 20, 0.24); }
+.jy-pt:focus-visible { box-shadow: 0 0 0 2px var(--cinnabar), 0 20px 36px rgba(60, 40, 20, 0.24); }
+.jy-pt-view { position: relative; overflow: hidden; aspect-ratio: 2 / 3; background: var(--paper-3); border: 1px solid var(--line); }
+.jy-pt-view::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(243, 236, 219, 0) 62%, rgba(243, 236, 219, 0.55) 100%);
+}
+.jy-pt-glare {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 250, 236, 0.45), rgba(255, 250, 236, 0) 55%);
+  transition: opacity 0.4s;
+}
+.jy-pt:hover .jy-pt-glare { opacity: 1; }
+.jy-pt img {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: center top;
+  transition: transform 0.9s var(--ease), filter 0.6s, opacity 0.8s;
+  filter: saturate(0.92) contrast(1.02);
+}
+.jy.is-js .jy-pt img { opacity: 0; }
+.jy.is-js .jy-pt img.is-loaded { opacity: 1; }
+.jy-pt:hover img, .jy-pt.is-open img { transform: scale(1.06); filter: saturate(1.05) contrast(1.04); }
+.jy-pt-fallback {
+  position: absolute; inset: 0; display: none;
+  align-items: center; justify-content: center;
+  writing-mode: vertical-rl;
+  font-family: var(--kai); font-size: 30px; letter-spacing: 0.3em; color: var(--ink-3);
+  background: radial-gradient(circle at 50% 40%, rgba(255, 252, 244, 0.9), var(--paper-3));
+}
+.jy-pt.is-broken img { visibility: hidden; }
+.jy-pt.is-broken .jy-pt-fallback { display: flex; }
+.jy-pt-no {
+  position: absolute; top: 8px; left: 8px; z-index: 3;
+  min-width: 22px; height: 22px; padding: 0 3px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--kai); font-size: 12px; line-height: 1;
+  color: #fbeee6; background: rgba(179, 50, 42, 0.88);
+  border-radius: 3px;
+  transform: rotate(-4deg);
+}
+.jy-pt-new {
+  position: absolute; top: 10px; right: -30px; z-index: 3;
+  width: 110px; padding: 2px 0;
+  text-align: center; font-family: var(--kai); font-size: 11px; letter-spacing: 0.3em; padding-left: 0.3em;
+  color: #3e2a19; background: linear-gradient(90deg, #c9a466, #f0d9a5 50%, #c9a466);
+  transform: rotate(38deg);
+  box-shadow: 0 2px 6px rgba(60, 40, 20, 0.25);
+}
+.jy-pt-panel {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  padding: 26px 10px 10px;
+  background: linear-gradient(180deg, rgba(34, 30, 26, 0), rgba(34, 30, 26, 0.86) 38%, rgba(26, 22, 18, 0.95));
+  color: #efe5cf;
+  transform: translateY(101%);
+  transition: transform 0.55s var(--ease);
+}
+.jy-pt:hover .jy-pt-panel, .jy-pt:focus-visible .jy-pt-panel, .jy-pt.is-open .jy-pt-panel { transform: translateY(0); }
+.jy-pt-traits { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.jy-pt-traits span {
+  padding: 1px 7px;
+  font-family: var(--kai); font-size: 12px; letter-spacing: 0.08em;
+  color: var(--gold-l);
+  border: 1px solid rgba(217, 183, 121, 0.55); border-radius: 2px;
+}
+.jy-pt-blurb { margin-top: 7px; font-size: 11px; line-height: 1.6; color: #d6cab2; text-align: center; }
+.jy-pt figcaption { padding: 10px 4px 14px; text-align: center; }
+.jy-pt-name { display: block; font-family: var(--kai); font-size: 19px; letter-spacing: 0.2em; padding-left: 0.2em; color: var(--ink); line-height: 1.3; transition: color 0.3s; }
+.jy-pt:hover .jy-pt-name, .jy-pt.is-open .jy-pt-name { color: var(--cinnabar-d); }
+.jy-pt-desc { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.55; color: var(--ink-3); }
+.jy-gallery-tip { margin-top: 18px; text-align: center; font-size: 11.5px; letter-spacing: 0.25em; color: var(--ink-4); }
+
+/* ===== 人物志 ===== */
+.jy-roster { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 34px; }
+.jy-group-h {
+  display: flex; align-items: center; gap: 10px;
+  padding-bottom: 6px; margin-bottom: 2px;
+  font-family: var(--kai); font-size: 18px; letter-spacing: 0.25em; color: var(--ink);
+  border-bottom: 1px solid var(--line-2);
+}
+.jy-group-h i {
+  width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center;
+  font-style: normal; font-size: 13px; color: #fbeee6; background: var(--cinnabar); border-radius: 3px; transform: rotate(-5deg);
+}
+.jy-group-h small { margin-left: auto; font-family: var(--serif); font-size: 11px; letter-spacing: 0.1em; color: var(--ink-4); }
+.jy-row {
+  position: relative;
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 11px 4px 11px 16px;
+  border-bottom: 1px dashed var(--line-2);
+  transition: background 0.3s, padding-left 0.3s;
+}
+.jy-row::before {
+  content: ""; position: absolute; left: 2px; top: 50%;
+  width: 5px; height: 5px; margin-top: -2px;
+  background: var(--cinnabar); transform: rotate(45deg); opacity: 0.6;
+  transition: opacity 0.3s, transform 0.3s;
+}
+.jy-row:hover { background: linear-gradient(90deg, rgba(179, 50, 42, 0.06), rgba(179, 50, 42, 0)); padding-left: 22px; }
+.jy-row:hover::before { opacity: 1; transform: rotate(225deg); }
+.jy-row-k { flex: none; font-family: var(--kai); font-size: 16px; color: var(--cinnabar-d); letter-spacing: 0.06em; white-space: nowrap; }
+.jy-row-k small { font-size: 12px; color: var(--ink-3); margin-left: 4px; }
+.jy-row-v { font-size: 13px; color: var(--ink-2); line-height: 1.65; }
+.jy-row-tag { display: inline-block; margin-left: 6px; padding: 0 5px; font-size: 10px; line-height: 16px; color: #3e2a19; background: linear-gradient(90deg, #d4b072, #f0d9a5); border-radius: 2px; vertical-align: 1px; letter-spacing: 0.1em; }
+
+/* ===== 开启故事 ===== */
+.jy-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.jy-ops > .jy-op:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.jy-op {
+  position: relative;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  min-height: 118px;
+  padding: 20px 22px 18px 84px;
+  overflow: hidden;
+  text-align: left;
+  font-family: inherit; color: inherit;
+  background: linear-gradient(180deg, rgba(255, 252, 244, 0.75), rgba(233, 222, 198, 0.65));
+  border: 1px solid var(--line-2);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: transform 0.45s var(--ease), box-shadow 0.45s, border-color 0.45s, opacity 0.9s var(--ease) var(--d, 0s);
+}
+.jy-op::before {
+  content: ""; position: absolute; inset: 0; z-index: 0;
+  background: radial-gradient(ellipse 80% 120% at 0% 50%, rgba(34, 30, 26, 0.92), rgba(34, 30, 26, 0.75) 45%, rgba(34, 30, 26, 0) 75%);
+  transform: translateX(-100%);
+  transition: transform 0.7s var(--ease);
+}
+.jy-op::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; z-index: 1; pointer-events: none;
+  background: linear-gradient(100deg, rgba(255, 245, 220, 0), rgba(255, 245, 220, 0.18) 50%, rgba(255, 245, 220, 0));
+  transform: skewX(-18deg);
+}
+.jy-op:hover::after { animation: jy-op-shine 1s ease-out; }
+@keyframes jy-op-shine { to { left: 130%; } }
+.jy-op > * { position: relative; z-index: 2; }
+.jy-op-no {
+  position: absolute; z-index: 2; left: 18px; top: 50%;
+  width: 48px; height: 48px; margin-top: -24px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--kai); font-size: 26px; line-height: 1;
+  color: var(--cinnabar);
+  border: 1.5px solid rgba(179, 50, 42, 0.7);
+  border-radius: 50%;
+  transition: color 0.45s, background 0.45s, border-color 0.45s, transform 0.6s;
+}
+.jy-op-no::after { content: ""; position: absolute; inset: -6px; border: 1px dashed rgba(179, 50, 42, 0.35); border-radius: 50%; animation: jy-spin 18s linear infinite; }
+.jy-op-t { font-family: var(--kai); font-size: 19px; letter-spacing: 0.08em; color: var(--ink); line-height: 1.35; transition: color 0.45s; }
+.jy-op-d { font-size: 12.5px; color: var(--ink-3); line-height: 1.7; transition: color 0.45s; }
+.jy-op-go {
+  position: absolute; z-index: 2; right: 16px; bottom: 12px;
+  font-family: var(--kai); font-size: 13px; letter-spacing: 0.3em;
+  color: var(--cinnabar); opacity: 0; transform: translateX(-8px);
+  transition: opacity 0.4s, transform 0.4s;
+}
+.jy-op:hover, .jy-op:focus-visible { transform: translateY(-3px); border-color: rgba(34, 30, 26, 0.6); box-shadow: 0 14px 30px rgba(40, 28, 16, 0.22); outline: none; }
+.jy.is-js .jy-op.rv.is-in:hover, .jy.is-js .jy-op.rv.is-in:focus-visible { transform: translateY(-3px); }
+.jy-op:hover::before, .jy-op:focus-visible::before { transform: translateX(0); }
+.jy-op:hover .jy-op-t, .jy-op:focus-visible .jy-op-t { color: #f6eedc; }
+.jy-op:hover .jy-op-d, .jy-op:focus-visible .jy-op-d { color: #d2c6ae; }
+.jy-op:hover .jy-op-no, .jy-op:focus-visible .jy-op-no { color: #fbeee6; background: var(--cinnabar); border-color: var(--cinnabar); transform: rotate(-8deg); }
+.jy-op:hover .jy-op-go, .jy-op:focus-visible .jy-op-go { opacity: 1; transform: translateX(0); color: #e9c58a; }
+.jy-op:active { transform: translateY(-1px); }
+.jy-op.is-busy { opacity: 0.5; pointer-events: none; }
+.jy-op.is-busy .jy-op-go { opacity: 1; transform: none; }
+
+/* ===== 卷尾 ===== */
+.jy-foot { position: relative; margin: 40px -36px 0; padding: 40px 0 70px; text-align: center; overflow: hidden; }
+.jy-foot-mtn { position: absolute; left: 0; bottom: 0; width: 100%; height: 110px; }
+.jy-foot-main { position: relative; font-family: var(--kai); font-size: 22px; letter-spacing: 0.5em; padding-left: 0.5em; color: var(--ink); }
+.jy-foot-sub { position: relative; margin-top: 6px; font-size: 11px; letter-spacing: 0.4em; padding-left: 0.4em; color: var(--ink-4); }
+.jy-foot-seal {
+  position: relative; display: inline-flex; margin-top: 14px;
+  width: 34px; height: 34px; align-items: center; justify-content: center;
+  font-family: var(--kai); font-size: 15px; color: #fbeee6; background: var(--cinnabar); border-radius: 4px;
+  transform: rotate(-6deg); box-shadow: inset 0 0 0 2px rgba(251, 238, 230, 0.45);
+}
+
+/* ===== 武侠增补：一剑开卷 / 侠影 / 剑气 ===== */
+.jy-curtain-slash {
+  position: absolute; top: -4%; bottom: -4%; left: 50%; width: 3px; margin-left: -1.5px; z-index: 3;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), #fffaf0 18%, #fff 50%, #fffaf0 82%, rgba(255, 255, 255, 0));
+  box-shadow: 0 0 16px 4px rgba(255, 236, 190, 0.9), 0 0 46px 12px rgba(179, 50, 42, 0.22);
+  transform: scaleY(0); transform-origin: top;
+  animation: jy-curtain-slash 0.5s cubic-bezier(0.7, 0, 0.3, 1) 0.18s forwards;
+}
+@keyframes jy-curtain-slash { 0% { transform: scaleY(0); opacity: 1; } 55% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+
+.jy-xia { position: absolute; left: 13%; bottom: 52px; width: 50px; height: 84px; fill: var(--ink); opacity: 0.86; overflow: visible; }
+.jy-xia-sword { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.jy-xia-sash { transform-origin: 34px 31px; animation: jy-sash 2.6s ease-in-out infinite; }
+.jy-xia-hem { transform-origin: 40px 82px; animation: jy-sash 3.3s ease-in-out -1.2s infinite; }
+@keyframes jy-sash { 0%, 100% { transform: rotate(0deg) skewX(0deg); } 50% { transform: rotate(-8deg) skewX(-12deg); } }
+
+.jy-qi {
+  position: absolute; left: -40%; width: 34%; height: 2px; border-radius: 2px; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, rgba(34, 30, 26, 0), rgba(34, 30, 26, 0.5) 62%, rgba(165, 130, 76, 0.95) 93%, rgba(255, 248, 230, 0));
+  transform: rotate(var(--r, -14deg));
+  animation: jy-qi 11s cubic-bezier(0.7, 0, 0.3, 1) var(--t, 3s) infinite;
+}
+@keyframes jy-qi { 0% { left: -40%; opacity: 0; } 2% { opacity: 1; } 8% { left: 110%; opacity: 0; } 100% { left: 110%; opacity: 0; } }
+
+.jy-op-mark {
+  position: absolute; z-index: 1; right: 16px; top: 50%; margin-top: -48px;
+  font-family: var(--kai); font-size: 96px; line-height: 1; color: var(--ink);
+  opacity: 0.06; pointer-events: none;
+  transition: opacity 0.5s, color 0.5s, transform 0.8s var(--ease);
+}
+.jy-op:hover .jy-op-mark, .jy-op:focus-visible .jy-op-mark { opacity: 0.18; color: #e9c58a; transform: translateX(-12px) rotate(-6deg) scale(1.05); }
+.jy-op--new { padding-right: 62px; border-color: rgba(179, 50, 42, 0.45); background: linear-gradient(180deg, rgba(255, 250, 240, 0.88), rgba(238, 222, 196, 0.78)); }
+.jy-op--new .jy-op-no { color: #fbeee6; background: var(--cinnabar); border-color: var(--cinnabar); }
+.jy-op--new .jy-op-mark { color: var(--cinnabar-d); opacity: 0.08; }
+.jy-op-new {
+  position: absolute; z-index: 3; top: 12px; right: -30px; width: 108px; padding: 2px 0 2px 0.3em;
+  text-align: center; font-family: var(--kai); font-size: 11px; letter-spacing: 0.3em;
+  color: #fbeee6; background: linear-gradient(90deg, var(--cinnabar-d), var(--cinnabar) 50%, var(--cinnabar-d));
+  transform: rotate(38deg); box-shadow: 0 2px 6px rgba(60, 40, 20, 0.25);
+}
+.jy-op-cut {
+  position: absolute; z-index: 4; left: -10%; width: 120%; top: 50%; height: 2px; margin-top: -1px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 250, 235, 0), #fff8e6 40%, #fff 50%, #fff8e6 60%, rgba(255, 250, 235, 0));
+  box-shadow: 0 0 12px 2px rgba(233, 197, 138, 0.9);
+  transform: rotate(-9deg) scaleX(0); transform-origin: left;
+  animation: jy-cut 0.55s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+@keyframes jy-cut { 50% { transform: rotate(-9deg) scaleX(1); opacity: 1; } 100% { transform: rotate(-9deg) scaleX(1); opacity: 0; } }
+.jy-slash {
+  position: absolute; z-index: 41; width: 96px; height: 2px; margin: -1px 0 0 -48px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(34, 30, 26, 0), rgba(34, 30, 26, 0.7) 50%, rgba(34, 30, 26, 0));
+  transform: rotate(var(--r, -30deg)) scaleX(0);
+  animation: jy-slash 0.5s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+@keyframes jy-slash { 40% { transform: rotate(var(--r, -30deg)) scaleX(1); opacity: 1; } 100% { transform: rotate(var(--r, -30deg)) scaleX(1.15); opacity: 0; } }
+.jy-ops-tip { margin-top: 16px; text-align: center; font-size: 11.5px; letter-spacing: 0.25em; color: var(--ink-4); }
+
+@media (max-width: 900px) {
+  .jy-pt { flex-basis: calc((100% - 28px) / 3); }
+  .jy-verse { display: none; }
+}
+@media (max-width: 640px) {
+  .jy-inner { padding: 0 18px 4px; }
+  .jy-hero { height: 380px; margin: 0 -10px; }
+  .jy-foot { margin: 30px -10px 0; }
+  .jy-notice { grid-template-columns: 1fr; padding-top: 26px; }
+  .jy-title { font-size: 50px; }
+  .jy-splash { width: 340px; height: 150px; margin: -110px 0 0 -170px; }
+  .jy-seal { width: 36px; height: 36px; font-size: 13px; right: -40px; }
+  .jy-brush { width: 220px; }
+  .jy-sub { font-size: 14px; letter-spacing: 0.25em; }
+  .jy-moon { width: 84px; height: 84px; top: 34px; right: 10%; }
+  .jy-stats { grid-template-columns: repeat(2, 1fr); margin: -20px 0 0; }
+  .jy-stat:nth-child(3)::before { display: none; }
+  .jy-pt { flex-basis: calc((100% - 14px) / 2); }
+  .jy-roster { grid-template-columns: 1fr; }
+  .jy-row { flex-direction: column; gap: 2px; }
+  .jy-ops { grid-template-columns: 1fr; }
+  .jy-sec-t { font-size: 21px; }
+  .jy-corner { display: none; }
+  .jy-curtain-seal { top: 120px; }
+  .jy-xia { left: 6%; bottom: 48px; width: 38px; height: 64px; }
+  .jy-op--new { padding-right: 22px; }
+  .jy-op-mark { font-size: 72px; margin-top: -36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jy *, .jy *::before, .jy *::after { animation-duration: 0.01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01s !important; transition-delay: 0s !important; }
+  .jy-fall, .jy-curtain, .jy-sword, .jy-rays, .jy-qi, .jy-op-cut, .jy-slash { display: none; }
+}
+
+.jy .jy-pt-view{outline:1px solid #c9ac748c;outline-offset:-5px}
+.jy .jy-pt-view img{object-position:center 23%}
+.jy .jy-op{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20140%2050%22%20fill%3D%22none%22%20stroke%3D%22%23a58449%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2042h104q17%200%2013-12q-3-7-13-5Q110%209%2091%2010T73%2025Q55%2017%2046%2034H15m41%200h50q8%200%206-4m-45%204q4-6%2015-3Q82%2016%2093%2017t7%209m20%207h17M30%2026h12m-9-6h19%22%2F%3E%3C%2Fsvg%3E");background-size:62px auto;background-position:98% 96%;background-repeat:no-repeat}
+.jy .jy-op:focus-visible,.jy .jy-pt:focus-visible{outline:2px solid var(--cinnabar);outline-offset:3px}
+.jy .jy-seal{outline:1px solid #f2d89b;outline-offset:-4px}
+.jy .jy-hero::after{content:"";pointer-events:none;position:absolute;left:0;bottom:3%;width:clamp(78px,22%,220px);height:98px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20140%2050%22%20fill%3D%22none%22%20stroke%3D%22%23718b81%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M0%2047Q37%2028%2058%2030T105%2011M28%2035Q22%2019%2041%205M64%2030Q88%2036%20132%2015M40%2033Q72%2020%2075%208M107%2011q14%204%2019-6-13-1-19%206M61%2021Q44%2017%2048%209q11%201%2013%2012M82%2031q19%2012%2028%203-16-4-28-3M27%2020Q9%2015%2010%205q14%202%2017%2015M98%2026q6-12%2014-10-3%2010-14%2010%22%2F%3E%3C%2Fsvg%3E") left bottom/contain no-repeat;opacity:.72}
+@media(max-width:450px){.jy .jy-op{background-size:36px auto}.jy .jy-hero::after{opacity:.43}}
+/* 丹青绘卷 • 画绫 */
+.jy .jy-hero{position:relative;--tl:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2042%2042%22%20fill%3D%22none%22%20stroke%3D%22%23c19754%22%3E%3Cg%20transform%3D%22%22%3E%3Cpath%20d%3D%22M1%2042V1H42M4%2035V4H35M4%2017H9V9H17V4M4%2023H13V13H23V4M1%2039L6%2034%201%2029M39%201L34%206%2029%201%22/%3E%3Cpath%20d%3D%22M14%2014L20%2016%2023%2023%2016%2020Z%22%20fill%3D%22%23d7af6b%22/%3E%3C/g%3E%3C/svg%3E");--tr:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2042%2042%22%20fill%3D%22none%22%20stroke%3D%22%23c19754%22%3E%3Cg%20transform%3D%22translate%2842%200%29%20scale%28-1%201%29%22%3E%3Cpath%20d%3D%22M1%2042V1H42M4%2035V4H35M4%2017H9V9H17V4M4%2023H13V13H23V4M1%2039L6%2034%201%2029M39%201L34%206%2029%201%22/%3E%3Cpath%20d%3D%22M14%2014L20%2016%2023%2023%2016%2020Z%22%20fill%3D%22%23d7af6b%22/%3E%3C/g%3E%3C/svg%3E");--bl:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2042%2042%22%20fill%3D%22none%22%20stroke%3D%22%23c19754%22%3E%3Cg%20transform%3D%22translate%280%2042%29%20scale%281%20-1%29%22%3E%3Cpath%20d%3D%22M1%2042V1H42M4%2035V4H35M4%2017H9V9H17V4M4%2023H13V13H23V4M1%2039L6%2034%201%2029M39%201L34%206%2029%201%22/%3E%3Cpath%20d%3D%22M14%2014L20%2016%2023%2023%2016%2020Z%22%20fill%3D%22%23d7af6b%22/%3E%3C/g%3E%3C/svg%3E");--br:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2042%2042%22%20fill%3D%22none%22%20stroke%3D%22%23c19754%22%3E%3Cg%20transform%3D%22translate%2842%2042%29%20scale%28-1%20-1%29%22%3E%3Cpath%20d%3D%22M1%2042V1H42M4%2035V4H35M4%2017H9V9H17V4M4%2023H13V13H23V4M1%2039L6%2034%201%2029M39%201L34%206%2029%201%22/%3E%3Cpath%20d%3D%22M14%2014L20%2016%2023%2023%2016%2020Z%22%20fill%3D%22%23d7af6b%22/%3E%3C/g%3E%3C/svg%3E");isolation:isolate;container-type:inline-size;overflow:hidden;background-color:#efdfbc;background-image:var(--painting);background-position:50% 50%;background-size:cover;box-shadow:inset 0 0 0 1px #8f632f9c,0 5px 15px -8px #2816078c;--xing:"STXingkai","华文行楷","Xingkai SC","Kaiti SC","STKaiti","KaiTi","楷体",serif;--edge:rgba(156,112,55,.5)}
+.jy .jy-hero::before{content:"";pointer-events:none;position:absolute;inset:6px;z-index:3;border:1px solid var(--edge);background:var(--tl) top left,var(--tr) top right,var(--bl) bottom left,var(--br) bottom right;background-repeat:no-repeat;background-size:clamp(17px,5cqw,38px) auto;opacity:.92}
+
+
+.jy .jy-hero{--painting:url("https://cdn.jsdelivr.net/gh/cjun6905-blip/qingqing-assets@main/ui/intro-hero.webp");height:auto;aspect-ratio:3/1;margin-top:8px}
+.jy .jy-hero::after,.jy .jy-hero-layer,.jy .jy-birds,.jy .jy-mist,.jy .jy-qi,.jy .jy-splash,.jy .jy-verse,.jy .jy-sword{display:none}
+.jy .jy-title-wrap{padding:0 6% 1% 0;text-shadow:0 1px 3px #fff1d0}
+.jy .jy-title-row{margin-top:1.3cqw}
+.jy .jy-title{font-family:var(--xing);font-size:8.4cqw;line-height:1.03;letter-spacing:.045em;padding-left:.045em;color:#241b16;text-shadow:0 2px 8px #fff4d5,1px 2px 0 #86511c33;white-space:nowrap}
+.jy .jy-seal{width:4.3cqw;height:4.3cqw;top:.2cqw;right:-4cqw;font:1.72cqw/1.05 var(--kai);padding:0;outline-offset:-3px;border-radius:2px}
+.jy .jy-brush{margin:.1cqw auto 0;width:32cqw;height:1.25cqw;fill:#8b311f}
+.jy .jy-eyebrow{font-size:clamp(10px,1.8cqw,17px);color:#77401c;letter-spacing:.36em}
+.jy .jy-eyebrow::before,.jy .jy-eyebrow::after{width:6cqw}
+.jy .jy-sub{margin-top:1cqw;font-size:clamp(10px,1.8cqw,18px);letter-spacing:.22em;padding:0;color:#452716;text-shadow:0 1px 3px #fff6e5,0 0 6px #fff6e5}
+.jy .jy-stats{margin:14px 0 0;outline:1px solid #bd8d4d6b;outline-offset:-5px;background:linear-gradient(90deg,#dec39536,transparent 30% 70%,#dec39536),#fcf4e1}
+.jy .jy-notice{padding-top:22px}
+.jy .jy-board{border-top:2px solid #ae7946;background-color:#fffaf045}
+.jy .jy-op{outline:1px solid #b6965d55;outline-offset:-5px}
+@media(max-width:640px){
+ .jy .jy-hero{aspect-ratio:2.42/1;background-size:112% 100%;background-position:43% center}
+ .jy .jy-title{font-size:9.3cqw}
+ .jy .jy-seal{width:5.5cqw;height:5.5cqw;font-size:2.2cqw;right:-5cqw}
+ .jy .jy-sub{letter-spacing:.02em;margin-top:1.4cqw}
+ .jy .jy-sub span{margin:0 .12em}
+ .jy .jy-stats{grid-template-columns:repeat(4,1fr);margin:10px -8px 0}
+ .jy .jy-stat{padding:13px 1px}
+ .jy .jy-stat .jy-stat-n{font-size:clamp(19px,6vw,30px)}
+ .jy .jy-stat .jy-stat-l{font-size:11px;letter-spacing:.05em}
+ .jy .jy-notice{padding-top:16px}
+}
+
+
+
+.jy .jy-seal{writing-mode:horizontal-tb;display:block;text-shadow:none;font-size:1.72cqw}
+.jy .jy-seal>span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);letter-spacing:0;line-height:1;white-space:nowrap}
+.jy .jy-stat:nth-child(3)::before{display:block}
+.jy h2.jy-sec-h{margin-bottom:22px}
+.jy .jy-sec-t{font-family:"STXingkai","华文行楷",var(--kai);font-size:clamp(24px,4.8vw,30px);letter-spacing:.17em}
+.jy .jy-sec-en{font-size:10px;letter-spacing:.24em}
+.jy .jy-stat-l,.jy .jy-board{color:#5a4939}
+@media(max-width:640px){
+ .jy .jy-seal{width:6.1cqw;height:6.1cqw;right:-5.8cqw;font-size:2.38cqw;outline-offset:-2px}
+ .jy .jy-eyebrow{letter-spacing:.16em;font-size:clamp(10px,2.9cqw,14px)}
+ .jy .jy-sub{letter-spacing:0}
+ .jy .jy-sec{padding-top:24px}
+}
+
+
+</style>
+</head>
+<body>
+<div class="jy" id="jy-root">
+  <div class="jy-curtain" aria-hidden="true"><div class="jy-curtain-half jy-curtain-half--l"></div><div class="jy-curtain-half jy-curtain-half--r"></div><div class="jy-curtain-slash"></div><div class="jy-curtain-seal">启卷</div></div>
+  <span class="jy-corner jy-corner--tl"></span><span class="jy-corner jy-corner--tr"></span><span class="jy-corner jy-corner--bl"></span><span class="jy-corner jy-corner--br"></span>
+  <div class="jy-fall" id="jy-fall" aria-hidden="true"></div>
+
+  <div class="jy-inner">
+
+    <header class="jy-hero">
+      <div class="jy-hero-layer jy-hero-layer--moon" aria-hidden="true"><div class="jy-rays"></div><div class="jy-moon"></div></div>
+      <svg class="jy-birds" viewBox="0 0 90 40" aria-hidden="true"><path d="M2 14 Q8 7 14 14 Q20 7 26 14"/><path d="M34 6 Q39 1 44 6 Q49 1 54 6"/><path d="M58 24 Q62 20 66 24 Q70 20 74 24"/></svg>
+      <div class="jy-hero-layer jy-hero-layer--far" aria-hidden="true"><div class="jy-mtn-wrap" style="--d:calc(var(--open) - 0.3s)"><svg class="jy-mtn" viewBox="0 0 1200 300" preserveAspectRatio="none"><defs><linearGradient id="jy-g-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d362e"/><stop offset="1" stop-color="#3d362e" stop-opacity="0"/></linearGradient></defs><path class="far" fill="url(#jy-g-far)" d="M0 300 L0 150 C70 132 120 96 190 108 C250 118 280 52 350 44 C410 38 450 110 520 102 C600 92 640 30 730 36 C810 42 850 112 930 104 C1010 96 1070 62 1200 80 L1200 300 Z"/></svg></div></div>
+      <div class="jy-hero-layer jy-hero-layer--mid" aria-hidden="true"><div class="jy-mtn-wrap" style="--d:calc(var(--open) - 0.1s)"><svg class="jy-mtn" viewBox="0 0 1200 300" preserveAspectRatio="none"><defs><linearGradient id="jy-g-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2620"/><stop offset="0.85" stop-color="#2b2620" stop-opacity="0.05"/></linearGradient></defs><path class="mid" fill="url(#jy-g-mid)" d="M0 300 L0 206 C60 196 110 156 170 166 C240 178 280 122 340 128 C400 134 430 192 500 186 C580 178 620 140 690 150 C760 160 800 202 880 192 C960 182 1010 146 1080 156 C1140 164 1170 182 1200 180 L1200 300 Z"/></svg></div></div>
+      <div class="jy-mist jy-mist--a" aria-hidden="true"></div>
+      <div class="jy-hero-layer jy-hero-layer--near" aria-hidden="true"><div class="jy-mtn-wrap" style="--d:calc(var(--open) + 0.1s)"><svg class="jy-mtn" viewBox="0 0 1200 300" preserveAspectRatio="none"><defs><linearGradient id="jy-g-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#221e1a"/><stop offset="1" stop-color="#221e1a" stop-opacity="0.2"/></linearGradient></defs><path class="near" fill="url(#jy-g-near)" d="M0 300 L0 262 C90 246 160 236 240 250 C320 264 380 232 460 240 C540 248 600 270 700 260 C800 250 860 228 960 242 C1040 254 1120 264 1200 254 L1200 300 Z"/></svg><svg class="jy-xia" viewBox="0 0 60 100"><path class="jy-xia-sash" d="M34 30 C44 27 52 34 62 29 C56 37 46 35 35 34 Z"/><path class="jy-xia-hem" d="M40 80 C48 84 55 90 62 87 C56 95 47 97 42 97 Z"/><line class="jy-xia-sword" x1="42" y1="16" x2="21" y2="62"/><line class="jy-xia-sword" x1="36" y1="24" x2="42" y2="28"/><path d="M5 23 L30 9 L55 23 Q30 19 5 23 Z"/><circle cx="30" cy="27" r="5"/><path d="M23 31 Q30 29 37 31 L41 58 L46 98 L14 98 L19 58 Z"/></svg></div></div>
+      <i class="jy-qi" aria-hidden="true" style="top:118px;--t:calc(var(--open) + 3s);--r:-12deg"></i>
+      <i class="jy-qi" aria-hidden="true" style="top:210px;--t:calc(var(--open) + 6.6s);--r:-20deg"></i>
+      <i class="jy-qi" aria-hidden="true" style="top:300px;--t:calc(var(--open) + 9.4s);--r:-8deg"></i>
+      <div class="jy-mist jy-mist--b" aria-hidden="true"></div>
+      <div class="jy-verse" aria-hidden="true">一剑霜寒十四州</div>
+      <div class="jy-verse jy-verse--r" aria-hidden="true">满堂花醉三千客</div>
+      <div class="jy-title-wrap">
+        <svg class="jy-splash" viewBox="0 0 520 220" aria-hidden="true"><path d="M70 120 C40 80 90 40 150 52 C190 18 260 10 300 40 C350 20 430 34 450 80 C500 92 505 150 460 168 C440 205 360 210 320 190 C280 214 200 216 160 188 C110 200 50 180 60 150 C30 146 40 124 70 120 Z M30 70 a10 10 0 1 0 1 0 Z M488 52 a7 7 0 1 0 1 0 Z M496 190 a12 12 0 1 0 1 0 Z M24 186 a6 6 0 1 0 1 0 Z"/></svg>
+        <div class="jy-eyebrow">靖安 · 王府</div>
+        <div class="jy-title-row">
+          <h1 class="jy-title"><span class="ch" style="--i:0">靖</span><span class="ch" style="--i:1">安</span><span class="ch" style="--i:2">风</span><span class="ch" style="--i:3">云</span><span class="jy-title-shine" aria-hidden="true"></span></h1>
+          <i class="jy-sword" aria-hidden="true"></i>
+          <span class="jy-seal" aria-hidden="true"><span>靖安<br>王府</span></span>
+        </div>
+        <svg class="jy-brush" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C60 6 140 3 220 7 C290 10 350 8 396 3 C362 13 292 20 212 18 C132 16 62 21 4 14 Z"/></svg>
+        <p class="jy-sub">朝堂风雨<span>·</span>江湖恩怨<span>·</span>儿女情长</p>
+      </div>
+    </header>
+
+    <div class="jy-stats">
+      <div class="jy-stat"><span class="jy-stat-n" data-n="19">十九</span><span class="jy-stat-l">位佳人</span></div>
+      <div class="jy-stat"><span class="jy-stat-n" data-n="4">四</span><span class="jy-stat-l">方势力</span></div>
+      <div class="jy-stat"><span class="jy-stat-n" data-n="8">八</span><span class="jy-stat-l">种开局</span></div>
+      <div class="jy-stat"><span class="jy-stat-n" data-n="14">十四</span><span class="jy-stat-l">行省山河</span></div>
+    </div>
+
+    <div class="jy-notice">
+      <div class="jy-board">
+        <span class="jy-board-tag">版权声明</span>
+        <p><b>由aireck创作，仅在类脑发布。</b>这张角色卡是免费的，永远禁止商业化行为。如果你是购买获得，请立即退款并向购买平台举报贩卖者，维护创作者和您自身的权益。</p>
+      </div>
+      <div class="jy-board">
+        <span class="jy-board-tag">转载声明</span>
+        <p><b>未经作者明确授权，严禁将本作品转载至其他任何平台。</b></p>
+        <p>作者合集与讨论：<a class="jy-link" href="https://discord.com/channels/1134557553011998840/1508117626256363550" target="_blank" rel="noopener noreferrer">Discord 频道</a><span class="jy-hint">欢迎来讨论交流！</span></p>
+      </div>
+    </div>
+
+    <section class="jy-sec">
+      <h2 class="jy-sec-h rv"><span class="jy-sec-no">壹</span><span><span class="jy-sec-t">登场人物</span><span class="jy-sec-en">DRAMATIS PERSONAE</span></span><i class="jy-sec-line"></i></h2>
+      <div class="jy-tabs" role="group" aria-label="按势力筛选">
+        <button type="button" class="jy-tab is-active" data-filter="all" aria-pressed="true"><span class="jy-tab-seal">全</span>群芳谱<span class="jy-tab-n">19</span></button>
+        <button type="button" class="jy-tab" data-filter="wangfu" aria-pressed="false"><span class="jy-tab-seal">府</span>靖安王府<span class="jy-tab-n">6</span></button>
+        <button type="button" class="jy-tab" data-filter="miaotang" aria-pressed="false"><span class="jy-tab-seal">朝</span>庙堂宫闱<span class="jy-tab-n">4</span></button>
+        <button type="button" class="jy-tab" data-filter="jianghu" aria-pressed="false"><span class="jy-tab-seal">侠</span>江湖宗门<span class="jy-tab-n">6</span></button>
+        <button type="button" class="jy-tab" data-filter="saiwai" aria-pressed="false"><span class="jy-tab-seal">边</span>塞外边关<span class="jy-tab-n">3</span></button>
+      </div>
+      <div class="jy-gallery">
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="wangfu" tabindex="0" role="button" aria-expanded="false" aria-label="赵泠汐：靖安王府长女，泠川郡主"><div class="jy-pt-view"><span class="jy-pt-no">壹</span><img src="https://i.postimg.cc/yYVfHH4j/NAI-1779619259016.png" alt="赵泠汐立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">赵泠汐</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>清冷</span><span>调皮</span><span>护短</span></div><p class="jy-pt-blurb">清冷如霜，调皮护短，占有欲极强的泠川郡主</p></div></div><figcaption><strong class="jy-pt-name">赵泠汐</strong><span class="jy-pt-desc">靖安王府长女，泠川郡主</span></figcaption></figure>
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="miaotang" tabindex="0" role="button" aria-expanded="false" aria-label="东方珏：辅政大臣东方渊之女，靖安王未婚妻"><div class="jy-pt-view"><span class="jy-pt-no">贰</span><img src="https://i.postimg.cc/Pf8Hw1CP/NAI-1779549589625.png" alt="东方珏立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">东方珏</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>端庄</span><span>叛逆</span><span>粘人</span></div><p class="jy-pt-blurb">端庄知礼的大家闺秀，骨子里藏着叛逆与少女心</p></div></div><figcaption><strong class="jy-pt-name">东方珏</strong><span class="jy-pt-desc">辅政大臣东方渊之女，靖安王未婚妻</span></figcaption></figure>
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="jianghu" tabindex="0" role="button" aria-expanded="false" aria-label="陆希微：慈航静斋入世弟子"><div class="jy-pt-view"><span class="jy-pt-no">叁</span><img src="https://i.postimg.cc/JhtvWWXd/NAI-1779610282807.png" alt="陆希微立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">陆希微</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>清冷</span><span>赤诚</span><span>痴情</span></div><p class="jy-pt-blurb">不谙世事的出尘仙子，赤诚善良，一往情深</p></div></div><figcaption><strong class="jy-pt-name">陆希微</strong><span class="jy-pt-desc">慈航静斋入世弟子</span></figcaption></figure>
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="jianghu" tabindex="0" role="button" aria-expanded="false" aria-label="江离：阴葵宗弟子，楚王私生女"><div class="jy-pt-view"><span class="jy-pt-no">肆</span><img src="https://i.postimg.cc/jdK1SfPV/NAI-1779605961763.png" alt="江离立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">江离</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>骄纵</span><span>狠辣</span><span>缺爱</span></div><p class="jy-pt-blurb">楚王私生女，骄纵狠辣，魅惑孤傲，因缺爱而痴情</p></div></div><figcaption><strong class="jy-pt-name">江离</strong><span class="jy-pt-desc">阴葵宗弟子，楚王私生女</span></figcaption></figure>
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="wangfu" tabindex="0" role="button" aria-expanded="false" aria-label="沈玉棠：靖安王府太妃，生母"><div class="jy-pt-view"><span class="jy-pt-no">伍</span><img src="https://i.postimg.cc/0N7T74h5/NAI-1779546532702.png" alt="沈玉棠立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">沈玉棠</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>宠溺</span><span>风趣</span><span>沉稳</span></div><p class="jy-pt-blurb">王府太妃，宠溺入骨，风趣从容，沉稳如山</p></div></div><figcaption><strong class="jy-pt-name">沈玉棠</strong><span class="jy-pt-desc">靖安王府太妃，生母</span></figcaption></figure>
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="miaotang" tabindex="0" role="button" aria-expanded="false" aria-label="长孙燕：当朝太后，长孙忌之孙女"><div class="jy-pt-view"><span class="jy-pt-no">陆</span><img src="https://i.postimg.cc/SKb5QrRP/NAI-1779547857681.png" alt="长孙燕立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">长孙燕</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>活泼</span><span>娇俏</span><span>要强</span></div><p class="jy-pt-blurb">活泼娇俏的当朝太后，外柔内刚，好胜要强</p></div></div><figcaption><strong class="jy-pt-name">长孙燕</strong><span class="jy-pt-desc">当朝太后，长孙忌之孙女</span></figcaption></figure>
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="miaotang" tabindex="0" role="button" aria-expanded="false" aria-label="赵徽柔：当朝皇帝，昭阳女帝"><div class="jy-pt-view"><span class="jy-pt-no">柒</span><img src="https://i.postimg.cc/g2sSdW9h/NAI-1779548207688.png" alt="赵徽柔立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">赵徽柔</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>沉稳</span><span>傲娇</span><span>倔强</span></div><p class="jy-pt-blurb">沉稳持重的女帝，傲娇倔强，口是心非</p></div></div><figcaption><strong class="jy-pt-name">赵徽柔</strong><span class="jy-pt-desc">当朝皇帝，昭阳女帝</span></figcaption></figure>
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="wangfu" tabindex="0" role="button" aria-expanded="false" aria-label="桃儿：靖安王府贴身丫鬟"><div class="jy-pt-view"><span class="jy-pt-no">捌</span><img src="https://i.postimg.cc/BbZbrH2B/NAI-1779548436254.png" alt="桃儿立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">桃儿</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>天真</span><span>贪嘴</span><span>粘人</span></div><p class="jy-pt-blurb">天真烂漫的贴身丫鬟，贪嘴爱撒娇，寸步不离</p></div></div><figcaption><strong class="jy-pt-name">桃儿</strong><span class="jy-pt-desc">靖安王府贴身丫鬟</span></figcaption></figure>
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="miaotang" tabindex="0" role="button" aria-expanded="false" aria-label="赵令仪：华阳大长公主"><div class="jy-pt-view"><span class="jy-pt-no">玖</span><img src="https://i.postimg.cc/SKvpS80d/NAI-1779548731311.png" alt="赵令仪立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">赵令仪</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>端庄</span><span>威严</span><span>护短</span></div><p class="jy-pt-blurb">华阳大长公主，端庄威严，护短至极</p></div></div><figcaption><strong class="jy-pt-name">赵令仪</strong><span class="jy-pt-desc">华阳大长公主</span></figcaption></figure>
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="wangfu" tabindex="0" role="button" aria-expanded="false" aria-label="沈若萱：太妃远房侄女，借住王府"><div class="jy-pt-view"><span class="jy-pt-no">拾</span><img src="https://i.postimg.cc/652tyM6v/NAI-1779548594022.png" alt="沈若萱立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">沈若萱</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>温婉</span><span>聪慧</span><span>内秀</span></div><p class="jy-pt-blurb">投奔王府的远亲表妹，温婉聪慧，内秀于心</p></div></div><figcaption><strong class="jy-pt-name">沈若萱</strong><span class="jy-pt-desc">太妃远房侄女，借住王府</span></figcaption></figure>
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="wangfu" tabindex="0" role="button" aria-expanded="false" aria-label="沈栖迟：靖安王府姨娘，先王侧妃"><div class="jy-pt-view"><span class="jy-pt-no">拾壹</span><span class="jy-pt-new">新入卷</span><img src="https://i.postimg.cc/QNSMR8Wh/4628fb34-1cb6-4972-8b57-9a5f0e4fce34.png" alt="沈栖迟立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">沈栖迟</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>端庄</span><span>天真</span><span>寂寞</span></div><p class="jy-pt-blurb">守寡的年轻侧妃，端庄是学来的面具，底下藏着寂寞与少女心</p></div></div><figcaption><strong class="jy-pt-name">沈栖迟</strong><span class="jy-pt-desc">靖安王府姨娘，先王侧妃</span></figcaption></figure>
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="wangfu" tabindex="0" role="button" aria-expanded="false" aria-label="赵莺时：安阳郡主，靖安王府旁支堂妹"><div class="jy-pt-view"><span class="jy-pt-no">拾贰</span><span class="jy-pt-new">新入卷</span><img src="https://i.postimg.cc/BQTQPSYy/NAI-1782833468188.png" alt="赵莺时立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">赵莺时</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>活泼</span><span>野性</span><span>黏人</span></div><p class="jy-pt-blurb">道观里养大的山野精灵，聪明通透，任性撒娇却知分寸</p></div></div><figcaption><strong class="jy-pt-name">赵莺时</strong><span class="jy-pt-desc">安阳郡主，靖安王府旁支堂妹</span></figcaption></figure>
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="jianghu" tabindex="0" role="button" aria-expanded="false" aria-label="白羽：昆仑派当代首席弟子"><div class="jy-pt-view"><span class="jy-pt-no">拾叁</span><span class="jy-pt-new">新入卷</span><img src="https://i.postimg.cc/Njh3N3Zr/NAI-1783864039884.png" alt="白羽立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">白羽</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>任侠</span><span>灵动</span><span>豁达</span></div><p class="jy-pt-blurb">银发雪衣的昆仑首徒，凭君一诺，万里除魔，只求无愧于心</p></div></div><figcaption><strong class="jy-pt-name">白羽</strong><span class="jy-pt-desc">昆仑派当代首席弟子</span></figcaption></figure>
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="jianghu" tabindex="0" role="button" aria-expanded="false" aria-label="辛九灵：昆仑派弟子，白羽同门"><div class="jy-pt-view"><span class="jy-pt-no">拾肆</span><span class="jy-pt-new">新入卷</span><img src="https://i.postimg.cc/RCTxhHvh/NAI-1785765292742.png" alt="辛九灵立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">辛九灵</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>孤独</span><span>倔强</span><span>口是心非</span></div><p class="jy-pt-blurb">雪地里捡回的孤女，剑钝心热，嘴上嫌弃，行动最诚实</p></div></div><figcaption><strong class="jy-pt-name">辛九灵</strong><span class="jy-pt-desc">昆仑派弟子，白羽同门</span></figcaption></figure>
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="jianghu" tabindex="0" role="button" aria-expanded="false" aria-label="云晚岫：慈航静斋长老，陆希微之师"><div class="jy-pt-view"><span class="jy-pt-no">拾伍</span><span class="jy-pt-new">新入卷</span><img src="https://i.postimg.cc/1z7BG2qm/NAI-1785867576934.png" alt="云晚岫立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">云晚岫</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>随性</span><span>清冷</span><span>促狭</span></div><p class="jy-pt-blurb">懒得应付世人的静斋长老，嘴上损人，手上照顾，动心便笨拙</p></div></div><figcaption><strong class="jy-pt-name">云晚岫</strong><span class="jy-pt-desc">慈航静斋长老，陆希微之师</span></figcaption></figure>
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="jianghu" tabindex="0" role="button" aria-expanded="false" aria-label="白清辞：阴葵宗长老，江离的授业师傅"><div class="jy-pt-view"><span class="jy-pt-no">拾陆</span><span class="jy-pt-new">新入卷</span><img src="https://i.postimg.cc/PxMcNVNb/NAI-1786001445594.png" alt="白清辞立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">白清辞</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>魅惑</span><span>聪慧</span><span>纯真</span></div><p class="jy-pt-blurb">媚骨天成的魔门长老，魔女是表，纯真是里，认定一人便是一生</p></div></div><figcaption><strong class="jy-pt-name">白清辞</strong><span class="jy-pt-desc">阴葵宗长老，江离的授业师傅</span></figcaption></figure>
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="saiwai" tabindex="0" role="button" aria-expanded="false" aria-label="耶律明珠：北戎大汗之女，南下使团正使"><div class="jy-pt-view"><span class="jy-pt-no">拾柒</span><span class="jy-pt-new">新入卷</span><img src="https://i.postimg.cc/m2hj0pD2/NAI-1780841339015.png" alt="耶律明珠立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">耶律明珠</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>骄傲</span><span>聪慧</span><span>磊落</span></div><p class="jy-pt-blurb">草原上的明珠郡主，输得起也赢得起，认定了便全押上去</p></div></div><figcaption><strong class="jy-pt-name">耶律明珠</strong><span class="jy-pt-desc">北戎大汗之女，南下使团正使</span></figcaption></figure>
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="saiwai" tabindex="0" role="button" aria-expanded="false" aria-label="塔丽雅：月氏族公主，族中圣女"><div class="jy-pt-view"><span class="jy-pt-no">拾捌</span><span class="jy-pt-new">新入卷</span><img src="https://i.postimg.cc/5y0YQvCL/NAI-1780840372134.png" alt="塔丽雅立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">塔丽雅</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>天真</span><span>纯善</span><span>不谙世事</span></div><p class="jy-pt-blurb">带着草木花香的月氏公主，不懂谎言，所有情绪都挂在脸上</p></div></div><figcaption><strong class="jy-pt-name">塔丽雅</strong><span class="jy-pt-desc">月氏族公主，族中圣女</span></figcaption></figure>
+        <figure class="jy-pt rv" data-rv-group="pt" data-faction="saiwai" tabindex="0" role="button" aria-expanded="false" aria-label="霍青棠：朔方边军偏将，统领三千前锋骑兵"><div class="jy-pt-view"><span class="jy-pt-no">拾玖</span><span class="jy-pt-new">新入卷</span><img src="https://i.postimg.cc/SxPccm7p/NAI-1780842878114.png" alt="霍青棠立绘" loading="lazy" referrerpolicy="no-referrer"><span class="jy-pt-fallback">霍青棠</span><span class="jy-pt-glare"></span><div class="jy-pt-panel"><div class="jy-pt-traits"><span>开朗</span><span>心细</span><span>忠贞</span></div><p class="jy-pt-blurb">嗓门大、饭量大的女将，嘴上不服京城勋贵，折服后死心塌地</p></div></div><figcaption><strong class="jy-pt-name">霍青棠</strong><span class="jy-pt-desc">朔方边军偏将，统领三千前锋骑兵</span></figcaption></figure>
+      </div>
+      <p class="jy-gallery-tip">悬停或轻点立绘，可观其性情</p>
+    </section>
+
+    <section class="jy-sec">
+      <h2 class="jy-sec-h rv"><span class="jy-sec-no">贰</span><span><span class="jy-sec-t">人物志</span><span class="jy-sec-en">CHRONICLE OF FIGURES</span></span><i class="jy-sec-line"></i></h2>
+      <div class="jy-roster">
+        <div class="jy-group">
+          <h3 class="jy-group-h rv" data-rv-group="row"><i>府</i>靖安王府<small>6 人</small></h3>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">赵泠汐<small>长女</small></span><span class="jy-row-v">清冷如霜，调皮护短，占有欲极强的泠川郡主</span></div>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">沈玉棠<small>生母</small></span><span class="jy-row-v">王府太妃，宠溺入骨，风趣从容，沉稳如山</span></div>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">桃儿<small>丫鬟</small></span><span class="jy-row-v">天真烂漫的贴身丫鬟，贪嘴爱撒娇，寸步不离</span></div>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">沈若萱<small>表妹</small></span><span class="jy-row-v">投奔王府的远亲表妹，温婉聪慧，内秀于心</span></div>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">沈栖迟<small>姨娘</small></span><span class="jy-row-v">守寡的年轻侧妃，端庄是学来的面具，底下藏着寂寞与少女心<span class="jy-row-tag">新</span></span></div>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">赵莺时<small>堂妹</small></span><span class="jy-row-v">道观里养大的山野精灵，聪明通透，任性撒娇却知分寸<span class="jy-row-tag">新</span></span></div>
+        </div>
+        <div class="jy-group">
+          <h3 class="jy-group-h rv" data-rv-group="row"><i>朝</i>庙堂宫闱<small>4 人</small></h3>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">东方珏<small>未婚妻</small></span><span class="jy-row-v">端庄知礼的大家闺秀，骨子里藏着叛逆与少女心</span></div>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">长孙燕<small>太后</small></span><span class="jy-row-v">活泼娇俏的当朝太后，外柔内刚，好胜要强</span></div>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">赵徽柔<small>皇帝</small></span><span class="jy-row-v">沉稳持重的女帝，傲娇倔强，口是心非</span></div>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">赵令仪<small>大长公主</small></span><span class="jy-row-v">华阳大长公主，端庄威严，护短至极</span></div>
+        </div>
+        <div class="jy-group">
+          <h3 class="jy-group-h rv" data-rv-group="row"><i>侠</i>江湖宗门<small>6 人</small></h3>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">陆希微<small>静斋弟子</small></span><span class="jy-row-v">不谙世事的出尘仙子，赤诚善良，一往情深</span></div>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">江离<small>阴葵宗弟子</small></span><span class="jy-row-v">楚王私生女，骄纵狠辣，魅惑孤傲，因缺爱而痴情</span></div>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">白羽<small>昆仑首徒</small></span><span class="jy-row-v">银发雪衣的昆仑首徒，凭君一诺，万里除魔，只求无愧于心<span class="jy-row-tag">新</span></span></div>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">辛九灵<small>昆仑弟子</small></span><span class="jy-row-v">雪地里捡回的孤女，剑钝心热，嘴上嫌弃，行动最诚实<span class="jy-row-tag">新</span></span></div>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">云晚岫<small>静斋长老</small></span><span class="jy-row-v">懒得应付世人的静斋长老，嘴上损人，手上照顾，动心便笨拙<span class="jy-row-tag">新</span></span></div>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">白清辞<small>阴葵长老</small></span><span class="jy-row-v">媚骨天成的魔门长老，魔女是表，纯真是里，认定一人便是一生<span class="jy-row-tag">新</span></span></div>
+        </div>
+        <div class="jy-group">
+          <h3 class="jy-group-h rv" data-rv-group="row"><i>边</i>塞外边关<small>3 人</small></h3>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">耶律明珠<small>北戎郡主</small></span><span class="jy-row-v">草原上的明珠郡主，输得起也赢得起，认定了便全押上去<span class="jy-row-tag">新</span></span></div>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">塔丽雅<small>月氏圣女</small></span><span class="jy-row-v">带着草木花香的月氏公主，不懂谎言，所有情绪都挂在脸上<span class="jy-row-tag">新</span></span></div>
+          <div class="jy-row rv" data-rv-group="row"><span class="jy-row-k">霍青棠<small>边军偏将</small></span><span class="jy-row-v">嗓门大、饭量大的女将，嘴上不服京城勋贵，折服后死心塌地<span class="jy-row-tag">新</span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="jy-sec">
+      <h2 class="jy-sec-h rv"><span class="jy-sec-no">叁</span><span><span class="jy-sec-t">开启故事</span><span class="jy-sec-en">BEGIN THE TALE</span></span><i class="jy-sec-line"></i></h2>
+      <div class="jy-ops">
+        <button type="button" class="jy-op rv" data-rv-group="op" data-swipe="1"><span class="jy-op-mark" aria-hidden="true">择</span><span class="jy-op-no">壹</span><strong class="jy-op-t">自选好感度与初始地</strong><span class="jy-op-d">自定义各角色好感度与初始地点，自由开启你的江湖朝堂之路</span><span class="jy-op-go">入卷 ›</span></button>
+        <button type="button" class="jy-op rv" data-rv-group="op" data-swipe="2"><span class="jy-op-mark" aria-hidden="true">归</span><span class="jy-op-no">贰</span><strong class="jy-op-t">回京述职，母亲与姐姐迎接</strong><span class="jy-op-d">边关战事暂歇，奉旨回京述职，母亲沈玉棠与长姐赵泠汐早已候在王府门前</span><span class="jy-op-go">入卷 ›</span></button>
+        <button type="button" class="jy-op rv" data-rv-group="op" data-swipe="3"><span class="jy-op-mark" aria-hidden="true">遇</span><span class="jy-op-no">叁</span><strong class="jy-op-t">出宫偶遇未婚妻东方珏</strong><span class="jy-op-d">入宫面见太后，述职已毕，步出宫门之际，恰与未婚妻东方珏在御道上不期而遇</span><span class="jy-op-go">入卷 ›</span></button>
+        <button type="button" class="jy-op rv" data-rv-group="op" data-swipe="4"><span class="jy-op-mark" aria-hidden="true">逢</span><span class="jy-op-no">肆</span><strong class="jy-op-t">述职归途，路遇陆希微</strong><span class="jy-op-d">述职完毕启程返回边关，途经云梦山脚古道，遇见一位白衣出尘的慈航静斋弟子</span><span class="jy-op-go">入卷 ›</span></button>
+        <button type="button" class="jy-op rv" data-rv-group="op" data-swipe="5"><span class="jy-op-mark" aria-hidden="true">夜</span><span class="jy-op-no">伍</span><strong class="jy-op-t">边关夜深，察觉有人偷窥</strong><span class="jy-op-d">回到边关大营，入夜后独坐帐中批阅军务，烛火摇曳间，忽觉窗外有人窥伺</span><span class="jy-op-go">入卷 ›</span></button>
+        <button type="button" class="jy-op rv" data-rv-group="op" data-swipe="6"><span class="jy-op-mark" aria-hidden="true">羽</span><span class="jy-op-no">陆</span><strong class="jy-op-t">珏儿非未婚妻开局</strong><span class="jy-op-d">边关风云，初遇白羽</span><span class="jy-op-go">入卷 ›</span></button>
+        <button type="button" class="jy-op jy-op--new rv" data-rv-group="op" data-swipe="7"><span class="jy-op-new" aria-hidden="true">新篇</span><span class="jy-op-mark" aria-hidden="true">凯</span><span class="jy-op-no">柒</span><strong class="jy-op-t">平定北狄，凯旋回京</strong><span class="jy-op-d">铁骑踏破狼庭，北狄俯首称臣。班师回朝之日，十里长街万人空巷，宫中赐宴、王府张灯，故人皆在城门相候</span><span class="jy-op-go">入卷 ›</span></button>
+        <button type="button" class="jy-op jy-op--new rv" data-rv-group="op" data-swipe="8"><span class="jy-op-new" aria-hidden="true">新篇</span><span class="jy-op-mark" aria-hidden="true">平</span><span class="jy-op-no">捌</span><strong class="jy-op-t">平定楚王后的日子</strong><span class="jy-op-d">楚王之乱已平，江南烽烟散尽。朝堂论功，江湖余波未息——刀剑入鞘之后，才是真正的风月与人心</span><span class="jy-op-go">入卷 ›</span></button>
+      </div>
+      <p class="jy-ops-tip">择一卷而入，剑出无悔</p>
+    </section>
+
+    <footer class="jy-foot">
+      <svg class="jy-foot-mtn" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#3d362e" opacity="0.12" d="M0 110 L0 60 C120 40 200 20 300 34 C400 48 460 10 560 16 C660 22 720 58 820 50 C920 42 1000 18 1100 30 C1150 36 1180 44 1200 46 L1200 110 Z"/>
+        <path fill="#221e1a" opacity="0.2" d="M0 110 L0 84 C100 74 180 66 280 76 C380 86 460 70 560 74 C660 78 740 92 840 86 C940 80 1040 70 1200 80 L1200 110 Z"/>
+      </svg>
+      <p class="jy-foot-main">风起靖安，剑指苍穹</p>
+      <p class="jy-foot-sub">江湖路远 · 后会有期</p>
+      <span class="jy-foot-seal" aria-hidden="true">终</span>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  var MIN_H = 480;
+  var root = document.getElementById('jy-root');
+  var frame = null;
+  try { frame = window.frameElement; } catch (e) { frame = null; }
+  var last = -1;
+  var queued = false;
+
+  function measure() {
+    var h = document.body ? document.body.offsetHeight : 0;
+    if (!h) {
+      if (root) h = Math.ceil(root.getBoundingClientRect().height) + 12;
+    }
+    return h > 0 ? h + 1 : MIN_H;
+  }
+
+  function apply() {
+    queued = false;
+    var h = measure();
+    if (h === last) return;
+    last = h;
+    if (!frame) {
+      document.documentElement.style.overflowY = 'auto';
+      return;
+    }
+    try {
+      frame.style.height = h + 'px';
+      frame.style.minHeight = h + 'px';
+    } catch (e) {
+      frame = null;
+      document.documentElement.style.overflowY = 'auto';
+    }
+  }
+
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    if (window.requestAnimationFrame) window.requestAnimationFrame(apply); else setTimeout(apply, 16);
+  }
+
+  apply();
+  window.addEventListener('load', schedule);
+  window.addEventListener('resize', schedule);
+  document.addEventListener('toggle', schedule, true);
+  document.addEventListener('load', schedule, true);
+  if (window.ResizeObserver) new ResizeObserver(schedule).observe(document.body);
+  if (window.MutationObserver) new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, characterData: true });
+  setTimeout(schedule, 300);
+  setTimeout(schedule, 1500);
+})();
+
+(function () {
+  function api(name) {
+    if (typeof window[name] === 'function') return window[name];
+    var hosts = [window.TavernHelper];
+    try { hosts.push(window.parent.TavernHelper); } catch (e) {}
+    for (var i = 0; i < hosts.length; i++) {
+      var h = hosts[i];
+      if (h) {
+        if (typeof h[name] === 'function') return h[name].bind(h);
+      }
+    }
+    return null;
+  }
+
+  function lock(btn, on) {
+    btn.classList.toggle('is-busy', on);
+    btn.disabled = on;
+    btn.setAttribute('aria-busy', on ? 'true' : 'false');
+    var go = btn.querySelector('.jy-op-go');
+    if (go) go.textContent = on ? '开卷中…' : '入卷 ›';
+  }
+
+  async function selectOpening(index, btn) {
+    lock(btn, true);
+    try {
+      var getChat = api('getChatMessages');
+      var setChat = api('setChatMessages');
+      if (!getChat) throw new Error('getChatMessages 不可用');
+      if (!setChat) throw new Error('setChatMessages 不可用');
+      var messages = await getChat('0', { include_swipe: true });
+      var first = messages ? messages[0] : null;
+      var swipes = first ? first.swipes : null;
+      if (!swipes) throw new Error('开场白 ' + (index + 1) + ' 未找到');
+      if (!swipes[index]) throw new Error('开场白 ' + (index + 1) + ' 未找到');
+      await setChat([{ message_id: 0, swipe_id: index }]);
+    } catch (e) {
+      alert('切换失败: ' + (e ? e.message : String(e)));
+      lock(btn, false);
+    }
+  }
+
+  var buttons = document.querySelectorAll('.jy-op[data-swipe]');
+  var busy = false;
+  var calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener('click', function (ev) {
+      var btn = ev.currentTarget;
+      if (busy || btn.disabled) return;
+      busy = true;
+      var index = parseInt(btn.getAttribute('data-swipe'), 10);
+      if (!calm) {
+        var cut = document.createElement('span');
+        cut.className = 'jy-op-cut';
+        cut.setAttribute('aria-hidden', 'true');
+        btn.appendChild(cut);
+        setTimeout(function () { if (cut.parentNode) cut.parentNode.removeChild(cut); }, 700);
+      }
+      setTimeout(function () {
+        selectOpening(index, btn).then(function () { busy = false; });
+      }, calm ? 0 : 420);
+    });
+  }
+})();
+
+(function () {
+  var root = document.getElementById('jy-root');
+  if (!root) return;
+  root.classList.add('is-js');
+
+  var reduce = false;
+  if (window.matchMedia) reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var OPEN_MS = reduce ? 0 : 1350;
+
+  /* 立绘载入与失效兜底 */
+  var imgs = root.querySelectorAll('.jy-pt img');
+  function loaded(img) { img.classList.add('is-loaded'); }
+  function broken(img) {
+    img.classList.add('is-loaded');
+    var card = img.closest('.jy-pt');
+    if (card) card.classList.add('is-broken');
+  }
+  for (var i = 0; i < imgs.length; i++) {
+    (function (img) {
+      img.addEventListener('load', function () { loaded(img); });
+      img.addEventListener('error', function () { broken(img); });
+      if (img.complete) {
+        if (img.naturalWidth === 0) broken(img); else loaded(img);
+      }
+    })(imgs[i]);
+  }
+  setTimeout(function () {
+    for (var k = 0; k < imgs.length; k++) imgs[k].classList.add('is-loaded');
+  }, 9000);
+
+  /* 滚动显现 */
+  var groups = {};
+  var items = root.querySelectorAll('.rv');
+  for (var j = 0; j < items.length; j++) {
+    var g = items[j].getAttribute('data-rv-group') || 'g' + j;
+    groups[g] = (groups[g] || 0) + 1;
+    var idx = groups[g] - 1;
+    items[j].style.setProperty('--d', Math.min(idx * 0.06, 0.6).toFixed(2) + 's');
+  }
+  function settle(el) {
+    setTimeout(function () {
+      el.classList.add('is-settled');
+      el.style.removeProperty('--d');
+    }, 1500);
+  }
+  function reveal(el) {
+    if (el.classList.contains('is-in')) return;
+    el.classList.add('is-in');
+    settle(el);
+  }
+  function revealAll() {
+    for (var n = 0; n < items.length; n++) reveal(items[n]);
+    var secs = root.querySelectorAll('.jy-sec');
+    for (var s = 0; s < secs.length; s++) secs[s].classList.add('is-in');
+  }
+
+  setTimeout(function () {
+    if (!window.IntersectionObserver) { revealAll(); return; }
+    var fired = false;
+    var io = new IntersectionObserver(function (entries) {
+      fired = true;
+      for (var e = 0; e < entries.length; e++) {
+        if (entries[e].isIntersecting) {
+          reveal(entries[e].target);
+          io.unobserve(entries[e].target);
+        }
+      }
+    }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+    for (var m = 0; m < items.length; m++) io.observe(items[m]);
+    var secIo = new IntersectionObserver(function (entries) {
+      for (var e = 0; e < entries.length; e++) {
+        if (entries[e].isIntersecting) {
+          entries[e].target.classList.add('is-in');
+          secIo.unobserve(entries[e].target);
+        }
+      }
+    }, { threshold: 0.02 });
+    var secs = root.querySelectorAll('.jy-sec');
+    for (var q = 0; q < secs.length; q++) secIo.observe(secs[q]);
+    setTimeout(function () { if (!fired) revealAll(); }, 2500);
+  }, OPEN_MS);
+
+  /* 势力筛选 */
+  var tabs = root.querySelectorAll('.jy-tab');
+  var cards = root.querySelectorAll('.jy-pt');
+  function filter(f) {
+    var shown = 0;
+    for (var c = 0; c < cards.length; c++) {
+      var card = cards[c];
+      var hit = f === 'all' || card.getAttribute('data-faction') === f;
+      card.classList.remove('is-pop', 'is-open');
+      if (hit) {
+        card.classList.remove('is-hidden');
+        reveal(card);
+        card.style.setProperty('--d', Math.min(shown * 0.05, 0.5).toFixed(2) + 's');
+        void card.offsetWidth;
+        card.classList.add('is-pop');
+        shown++;
+      } else {
+        card.classList.add('is-hidden');
+      }
+    }
+  }
+  for (var t = 0; t < tabs.length; t++) {
+    tabs[t].addEventListener('click', function (ev) {
+      var tab = ev.currentTarget;
+      for (var u = 0; u < tabs.length; u++) {
+        tabs[u].classList.toggle('is-active', tabs[u] === tab);
+        tabs[u].setAttribute('aria-pressed', tabs[u] === tab ? 'true' : 'false');
+      }
+      filter(tab.getAttribute('data-filter'));
+    });
+  }
+
+  /* 立绘卡：倾斜 / 点按展开 */
+  for (var p = 0; p < cards.length; p++) {
+    (function (card) {
+      card.addEventListener('mousemove', function (ev) {
+        if (reduce) return;
+        var r = card.getBoundingClientRect();
+        var x = (ev.clientX - r.left) / r.width;
+        var y = (ev.clientY - r.top) / r.height;
+        card.style.setProperty('--ry', ((x - 0.5) * 12).toFixed(2) + 'deg');
+        card.style.setProperty('--rx', ((0.5 - y) * 10).toFixed(2) + 'deg');
+        card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+        card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      });
+      card.addEventListener('mouseleave', function () {
+        card.style.setProperty('--rx', '0deg');
+        card.style.setProperty('--ry', '0deg');
+      });
+      function toggle() {
+        var open = !card.classList.contains('is-open');
+        for (var o = 0; o < cards.length; o++) cards[o].classList.remove('is-open');
+        if (open) card.classList.add('is-open');
+        card.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      card.addEventListener('click', toggle);
+      card.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(); }
+      });
+    })(cards[p]);
+  }
+
+  /* 卷首视差 */
+  var hero = root.querySelector('.jy-hero');
+  if (hero && !reduce) {
+    hero.addEventListener('mousemove', function (ev) {
+      var r = hero.getBoundingClientRect();
+      hero.style.setProperty('--px', (((ev.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+      hero.style.setProperty('--py', (((ev.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+    });
+    hero.addEventListener('mouseleave', function () {
+      hero.style.setProperty('--px', '0');
+      hero.style.setProperty('--py', '0');
+    });
+  }
+
+  /* 数字滚动 */
+  var nums = root.querySelectorAll('.jy-stat-n[data-n]');
+  if (!reduce) {
+    for (var a = 0; a < nums.length; a++) {
+      (function (el) {
+        var target = parseInt(el.getAttribute('data-n'), 10);
+        var label = el.textContent;
+        var start = null;
+        var digits = '〇一二三四五六七八九';
+        function cn(v) {
+          if (v < 10) return digits[v];
+          if (v < 20) return '十' + (v % 10 ? digits[v % 10] : '');
+          return digits[Math.floor(v / 10)] + '十' + (v % 10 ? digits[v % 10] : '');
+        }
+        el.textContent = cn(0);
+        setTimeout(function () {
+          function step(ts) {
+            if (start === null) start = ts;
+            var k = Math.min((ts - start) / 1100, 1);
+            var eased = 1 - Math.pow(1 - k, 3);
+            el.textContent = k >= 1 ? label : cn(Math.round(target * eased));
+            if (k < 1) window.requestAnimationFrame(step);
+          }
+          if (window.requestAnimationFrame) window.requestAnimationFrame(step); else el.textContent = label;
+        }, OPEN_MS + 1700);
+      })(nums[a]);
+    }
+  }
+
+  /* 点击墨晕 */
+  if (!reduce) {
+    root.addEventListener('pointerdown', function (ev) {
+      var r = root.getBoundingClientRect();
+      var dot = document.createElement('span');
+      dot.className = 'jy-ripple';
+      dot.style.left = (ev.clientX - r.left) + 'px';
+      dot.style.top = (ev.clientY - r.top) + 'px';
+      root.appendChild(dot);
+      setTimeout(function () { if (dot.parentNode) dot.parentNode.removeChild(dot); }, 950);
+      var slash = document.createElement('span');
+      slash.className = 'jy-slash';
+      slash.style.left = dot.style.left;
+      slash.style.top = dot.style.top;
+      slash.style.setProperty('--r', Math.round(-48 + Math.random() * 36) + 'deg');
+      root.appendChild(slash);
+      setTimeout(function () { if (slash.parentNode) slash.parentNode.removeChild(slash); }, 560);
+    });
+  }
+
+  /* 飘落花叶与金尘 */
+  var layer = document.getElementById('jy-fall');
+  if (!layer || reduce) return;
+  for (var n = 0; n < 22; n++) {
+    var el = document.createElement('i');
+    var size = 6 + Math.round(Math.random() * 8);
+    var bamboo = n % 3 === 0;
+    el.className = bamboo ? 'leaf' : 'petal';
+    el.style.left = Math.round(Math.random() * 100) + '%';
+    el.style.width = (bamboo ? Math.round(size * 2.2) : size) + 'px';
+    el.style.height = (bamboo ? Math.max(3, Math.round(size * 0.4)) : Math.round(size * 0.7)) + 'px';
+    el.style.animationDuration = (16 + Math.random() * 20).toFixed(1) + 's';
+    el.style.animationDelay = (-Math.random() * 30).toFixed(1) + 's';
+    layer.appendChild(el);
+  }
+  for (var d = 0; d < 14; d++) {
+    var mote = document.createElement('i');
+    var ms = 2 + Math.round(Math.random() * 3);
+    mote.className = 'gold';
+    mote.style.left = Math.round(Math.random() * 100) + '%';
+    mote.style.width = ms + 'px';
+    mote.style.height = ms + 'px';
+    mote.style.animationDuration = (14 + Math.random() * 16).toFixed(1) + 's';
+    mote.style.animationDelay = (-Math.random() * 24).toFixed(1) + 's';
+    layer.appendChild(mote);
+  }
+})();
+</script>
+</body>
